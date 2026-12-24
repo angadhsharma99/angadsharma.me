@@ -1,0 +1,8 @@
+# No long-lived caching on purpose. Right after an update, an address can briefly return the
+# wrong file, and a browser told to keep it for a year would stay broken. Checking each time is cheap.
+/assets/*
+  Cache-Control: no-cache
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
