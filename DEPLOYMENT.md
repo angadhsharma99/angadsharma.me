@@ -20,7 +20,7 @@ npm run build
 | Build command | `npm run build` |
 | Build output directory | `dist` |
 
-The Node version comes from `.nvmrc`. Security headers come from `public/_headers`.
+The Node version comes from `.nvmrc`. Security headers come from `public/_headers`. The build adds the Content-Security-Policy, because it has to match the finished HTML. If the page ever needs something from another address, add that address to the list in `scripts/prerender.mjs`, or browsers will block it.
 
 A project made for direct upload can't be switched to Git later. It needs a new project.
 
