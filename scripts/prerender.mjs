@@ -3,6 +3,7 @@
  * its styles, so a visitor sees the page as soon as the HTML arrives and the script only has to wake
  * it up. The dev server and the one-file build do not need any of this.
  */
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -71,6 +72,26 @@ if(m('(min-width: 1021px) and (min-height: 600px)')&&!m('(prefers-reduced-motion
 if(m('(hover: none) and (pointer: coarse), (max-width: 640px)'))document.querySelectorAll('.fader').forEach(function(f){f.classList.add('flat')})})()`;
 swap('<div id="root"></div>', `<div id="root">${body}</div>\n    <script>${settle}</script>`);
 writeFileSync(resolve(dist, 'index.html'), html);
+
+// ---- What the page may load, and nothing else. The inline script above is allowed by its fingerprint, so
+// this is worked out from the finished HTML. Cloudflare adds its visitor counter from its own address.
+const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`);
+if (inline.length !== 1) throw new Error(`Expected one inline script, found ${inline.length}`);
+const policy = [
+  "default-src 'none'",
+  `script-src 'self' ${inline.join(' ')} https://static.cloudflareinsights.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
+  "manifest-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+].join('; ');
+const headers = readFileSync(resolve(dist, '_headers'), 'utf8').split('\n/*\n');
+if (headers.length !== 2) throw new Error('Expected one /* block in _headers');
+writeFileSync(resolve(dist, '_headers'), headers.join(`\n/*\n  Content-Security-Policy: ${policy}\n`));
 rmSync(made, { recursive: true, force: true });
 
 const kb = (n) => `${(n / 1024).toFixed(0)} kB`;
