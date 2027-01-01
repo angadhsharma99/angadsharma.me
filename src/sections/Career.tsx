@@ -13,7 +13,7 @@ function Entry({ role, startOpen }: { role: Role; startOpen: boolean }) {
   const app = useApp();
   const [open, setOpen] = useState(startOpen);
   return (
-    <li className="entry" data-open={open || undefined} data-current={role.period.endsWith('now') || undefined}>
+    <li className="entry" data-open={open || undefined}>
       <button type="button" className="entry-head" aria-expanded={open} aria-controls={`role-${role.id}`} data-cue={open ? 'Close' : 'Open'} onClick={() => setOpen(!open)}>
         <span className="year" aria-hidden="true">{role.period.match(/\d{4}/)?.[0]}</span>
         <time><Scramble text={role.period} on="both" seconds={0.5} /></time>
