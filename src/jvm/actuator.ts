@@ -90,7 +90,7 @@ export const ENDPOINTS: Endpoint[] = [
         stack: Object.fromEntries(P.stack.map((g) => [g.group, g.items])),
         education: P.education.map((e) => ({ school: e.school, detail: e.detail, ...(e.period ? { period: e.period } : {}) })),
         certificates: P.certificates.map((c) => ({ name: c.name, issuer: c.issuer, date: c.date })),
-        languages: P.languages, email: P.email, linkedin: P.links[0].href,
+        languages: P.languages, email: P.email, linkedin: P.links[0].href, github: P.links[1].href,
         _links: { trajectory: '/api/v1/engineer/trajectory', projects: '/api/v1/engineer/projects' },
       },
     }),
