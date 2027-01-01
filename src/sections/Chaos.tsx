@@ -82,7 +82,7 @@ export function Chaos() {
 
       <div className="unit-04 bay" ref={root} role="group" aria-label="JVM load and circuit breaker chaos bay">
         <i className="screw c1" aria-hidden="true" /><i className="screw c2" aria-hidden="true" /><i className="screw c3" aria-hidden="true" /><i className="screw c4" aria-hidden="true" />
-        <div className="plate-top"><b>AS-05</b><span>JVM load and circuit breaker</span><span>Simulated service</span></div>
+        <div className="plate-top"><b>Load test</b><span>JVM load and circuit breaker</span><span>Simulated service</span></div>
 
         <div className="screen bay-map" data-inspect>
           <VizCanvas create={createBayMesh} subscribe={subscribeService} label={`Requests crossing the service mesh. The breaker on ${APPS[1]} is ${breaker.state}.`} />

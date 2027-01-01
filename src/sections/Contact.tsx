@@ -1,9 +1,7 @@
 import { PROFILE_DATA as P, FULL_NAME } from '../profile';
 import { Glass } from '../glass/Glass';
-import { StageType } from '../glass/StageType';
 import { Index, Kinetic } from '../ui/Kinetic';
 import { Magnetic } from '../ui/Magnetic';
-import { Clock } from '../ui/Clock';
 import { useApp } from '../ui/app';
 import { usePdf } from '../ui/resumePdf';
 import { useVisitor } from '../ui/useMedia';
@@ -31,14 +29,13 @@ export function Contact() {
         {P.links.map((l) => <li key={l.id}><Magnetic pull={0.1}><a href={l.href} target="_blank" rel="me noreferrer" data-cue="Visit"><span>{l.label}</span><span>{l.href.replace(/^https:\/\/(www\.)?|\/$/g, '')}</span></a></Magnetic></li>)}
         {pdf && <li><Magnetic pull={0.1}><button type="button" onClick={app.getResumePdf} data-cue="Save"><span>Résumé PDF</span><span>Download the one-page version</span></button></Magnetic></li>}
         <li><Magnetic pull={0.1}><button type="button" onClick={app.openResume} data-cue="Open"><span>Résumé</span><span>Read it on this page</span></button></Magnetic></li>
-        <li className="now"><span><i className="pulse" aria-hidden="true" />{P.availability.label}</span><span>It is <Clock /> here</span></li>
+        <li className="now"><span><i className="pulse" aria-hidden="true" />{P.availability.label}</span><span>{P.location ?? 'Bengaluru'}</span></li>
       </ul>
 
       <footer className="colophon">
-        <div className="mega full"><StageType text={FULL_NAME.toUpperCase()} fit decorative /></div>
         <Glass cut={[0, 0, 0, 40]} bevel={16} thickness={72} frost={0.25} body={0.5} className="colophon-bar">
           <div>
-            <span>{FULL_NAME}, {P.location}</span>
+            <span>{FULL_NAME}, {P.location}<small>A personal site. It doesn’t speak for {P.company}.</small></span>
             <button type="button" onClick={() => app.go('home')}>Back to top</button>
           </div>
         </Glass>

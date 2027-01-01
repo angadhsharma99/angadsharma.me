@@ -29,7 +29,7 @@ function Plate({ project, n, pane }: { project: CaseStudy; n: number; pane: { cu
             <i className="reg r1" /><i className="reg r2" /><i className="reg r3" /><i className="reg r4" />
           </div>
           <div className="plate-copy">
-            <p className="meta"><span>Plate {two(n)}/{two(FLAGSHIP.length)}</span><span>{project.scope}</span><span>{project.year}</span></p>
+            <p className="meta"><b>{project.scope}</b><span>{project.year}</span><span>{n} of {FLAGSHIP.length}</span></p>
             <h3>{project.name}</h3>
             <p className="tagline">{project.tagline}</p>
             <p className={words ? 'gauge in-words' : 'gauge'}>
@@ -68,7 +68,7 @@ export function Work() {
     const plates = [...rail.querySelectorAll<HTMLElement>('.plate')];
     const slots = plates.map((p) => p.querySelector<HTMLElement>('.glass-slot')!);
     const faces = plates.map((p) => p.querySelector<HTMLElement>('.glass')!);
-    const x = new Spring(0, { stiffness: 210, damping: 27, mass: 1 });
+    const x = new Spring(0, { stiffness: 382, damping: 36.5, mass: 1 });
     let on = false;
     let span = 0;
     let base: { left: number; width: number }[] = [];

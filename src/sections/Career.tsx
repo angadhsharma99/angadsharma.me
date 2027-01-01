@@ -13,7 +13,7 @@ function Entry({ role, startOpen }: { role: Role; startOpen: boolean }) {
   const app = useApp();
   const [open, setOpen] = useState(startOpen);
   return (
-    <li className="entry" data-open={open || undefined}>
+    <li className="entry" data-open={open || undefined} data-current={role.period.endsWith('now') || undefined}>
       <button type="button" className="entry-head" aria-expanded={open} aria-controls={`role-${role.id}`} data-cue={open ? 'Close' : 'Open'} onClick={() => setOpen(!open)}>
         <span className="year" aria-hidden="true">{role.period.match(/\d{4}/)?.[0]}</span>
         <time><Scramble text={role.period} on="both" seconds={0.5} /></time>
@@ -45,7 +45,7 @@ export function Career() {
     const el = rail.current;
     if (!el) return;
     const entries = [...el.querySelectorAll<HTMLElement>('.entry')];
-    const level = new Spring(0, { stiffness: 140, damping: 21, mass: 1 });
+    const level = new Spring(0, { stiffness: 255, damping: 28.4, mass: 1 });
     return onTick((dt) => {
       const r = el.getBoundingClientRect();
       if (r.top > window.innerHeight * 1.2 || r.bottom < -100) return;

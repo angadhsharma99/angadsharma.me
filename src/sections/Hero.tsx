@@ -4,7 +4,6 @@ import { Glass } from '../glass/Glass';
 import { StageType } from '../glass/StageType';
 import { Magnetic } from '../ui/Magnetic';
 import { Decode } from '../ui/Kinetic';
-import { Scramble } from '../ui/Scramble';
 import { useApp } from '../ui/app';
 import { useVisitor } from '../ui/useMedia';
 
@@ -23,14 +22,13 @@ export function Hero() {
   return (
     <section id="home" className="hero" aria-label="Introduction">
       <h1 aria-label={`${P.firstName} ${P.lastName}`}>
-        <span className="hero-first"><StageType text={P.firstName.toUpperCase()} opening={-0.012} delay={0.1} /></span>
-        <span className="hero-last"><StageType text={P.lastName.toUpperCase()} opening={-0.012} delay={0.26} /></span>
+        <span className="hero-first"><StageType text={P.firstName.toUpperCase()} opening={-0.012} delay={0.04} /></span>
+        <span className="hero-last"><StageType text={P.lastName.toUpperCase()} opening={-0.012} delay={0.15} /></span>
       </h1>
 
       <div className="hero-id">
-        <p className="index"><Scramble text="[00 // SYSTEM ONLINE]" on="view" seconds={0.9} /></p>
-        <p className="hero-role">{P.role}, <br />{P.company}</p>
-        <p>{P.summary}</p>
+        <p className="hero-role"><span>{P.role} at</span> <strong>{P.company}</strong></p>
+        <p>{P.lead}</p>
       </div>
 
       <div className="hero-foot">
@@ -43,7 +41,7 @@ export function Hero() {
         </div>
         <div className="hud">
           {P.metrics.map((m, i) => (
-            <Glass key={m.label} className="hud-slab" tilt={6} cut={i % 2 ? [0, 0, 26, 0] : [0, 26, 0, 0]} bevel={13} frost={0.5} body={0.62} style={{ '--climb': CLIMB[i % CLIMB.length] } as CSSProperties}>
+            <Glass key={m.label} className="hud-slab" tilt={6} cut={i % 2 ? [58, 0, 0, 0] : [0, 58, 0, 0]} bevel={13} frost={0.1} body={0.66} style={{ '--climb': CLIMB[i % CLIMB.length] } as CSSProperties}>
               <div className="hud-in">
                 <strong>{m.text ?? <Figure m={m} />}</strong>
                 <span>{m.label}</span>

@@ -88,7 +88,7 @@ export function Dossier({ id, label, code, facts, onClose, children }: DossierPr
     <Dialog label={label} onClose={onClose} className="dossier-dialog">
       <FloatingGlass bevel={12} thickness={22} blur={16} className="dossier" innerRef={drawer}>
         <div className="dossier-bar">
-          <span><Scramble text={`[${code}]`} on="view" seconds={0.6} key={code} /></span>
+          <span><Scramble text={code} on="view" seconds={0.6} key={code} /></span>
           {facts.map((f) => <span key={f}>{f}</span>)}
           <button type="button" className="shut" data-autofocus data-cue="Close" aria-label="Close" onClick={onClose}><IconClose /></button>
         </div>

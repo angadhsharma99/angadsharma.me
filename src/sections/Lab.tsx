@@ -41,7 +41,7 @@ export function Lab() {
 
       <div className="unit-04" role="group" aria-label="Optical calibration module">
         <i className="screw c1" aria-hidden="true" /><i className="screw c2" aria-hidden="true" /><i className="screw c3" aria-hidden="true" /><i className="screw c4" aria-hidden="true" />
-        <div className="plate-top"><b>AS-04</b><span>Optical calibration module</span><span>Bengaluru</span></div>
+        <div className="plate-top"><b>The glass</b><span>Optical calibration module</span><span>Bengaluru</span></div>
 
         <div className="screen" data-inspect>
           <VizCanvas create={createRefraction} label={`Rays passing through a lens with index ${o.ior.toFixed(2)}, splitting into red, green and blue`} />
