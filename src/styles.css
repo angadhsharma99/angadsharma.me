@@ -831,10 +831,11 @@ html[data-gl=off] .mesh-flat{display:block}
 
 /* Whose work it was, said plainly. */
 .plate-copy .meta b{font:800 24px/1 var(--display);text-transform:uppercase;color:var(--bone)}.plate-copy .meta{align-items:baseline}
-.entry[data-current] .where>span:first-child{font:850 clamp(26px,2.3vw,38px)/.95 var(--display);text-transform:uppercase;color:var(--bone);margin-bottom:5px}
+.where>span:first-child{font:850 clamp(26px,2.3vw,38px)/.95 var(--display);text-transform:uppercase;color:var(--bone);margin-bottom:5px}
 .colophon-bar small{display:block;margin-top:3px;font-size:13.5px;font-weight:450;color:var(--soft)}
 @media(max-width:1020px){.now-slab{margin-left:var(--gutter);margin-right:var(--gutter)}.now-in ol{grid-template-columns:minmax(0,1fr)}.now-in li p{max-width:60ch}}
 @media(max-width:700px){.now-slab{margin-top:14px}.now-in{padding:58px 22px 34px}.hero-role strong{font-size:min(calc(100cqi/6.55),58px)}.plate-copy .meta b{font-size:21px}}
 @media(min-width:1021px){.reel a{min-width:max-content;padding-right:14px}.rail-t nav button{flex:none}}
 @media(max-width:1680px){.rail-t .open-to{display:none}}
 @media(min-width:1021px) and (max-width:1230px){.rail.rail-t>.pulse-line{display:none}}
+@media(max-width:1020px){.where{margin-top:10px}.where>span:first-child{font-size:24px;margin:0}}
