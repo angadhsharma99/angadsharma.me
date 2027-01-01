@@ -33,18 +33,38 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        "mainEntity": {
-          "@type": "Person",
-          "name": "Angad Sharma",
-          "url": "https://angadsharma.me",
-          "jobTitle": "Software Engineer II",
-          "worksFor": { "@type": "Organization", "name": "JPMorganChase" },
-          "alumniOf": { "@type": "CollegeOrUniversity", "name": "Chandigarh University" },
-          "address": { "@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN" },
-          "knowsAbout": ["Java", "Spring Boot", "Microservices", "REST APIs", "Distributed systems", "System design"],
-          "sameAs": ["https://www.linkedin.com/in/angadsharma99"]
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://angadsharma.me/#site",
+            "url": "https://angadsharma.me/",
+            "name": "Angad Sharma",
+            "alternateName": "angadsharma.me"
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://angadsharma.me/#page",
+            "url": "https://angadsharma.me/",
+            "name": "Angad Sharma, Java backend engineer",
+            "isPartOf": { "@id": "https://angadsharma.me/#site" },
+            "dateCreated": "2026-12-24",
+            "dateModified": "__TODAY__",
+            "mainEntity": {
+              "@type": "Person",
+              "@id": "https://angadsharma.me/#angad",
+              "name": "Angad Sharma",
+              "alternateName": "angadsharma99",
+              "description": "Java backend engineer in Bengaluru. Software Engineer II at JPMorganChase, previously at HighRadius.",
+              "url": "https://angadsharma.me/",
+              "jobTitle": "Software Engineer II",
+              "worksFor": { "@type": "Organization", "name": "JPMorganChase" },
+              "alumniOf": { "@type": "CollegeOrUniversity", "name": "Chandigarh University" },
+              "address": { "@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN" },
+              "knowsAbout": ["Java", "Spring Boot", "Microservices", "REST APIs", "Distributed systems", "System design"],
+              "sameAs": ["https://www.linkedin.com/in/angadsharma99", "https://github.com/angadhsharma99"]
+            }
+          }
+        ]
       }
     </script>
     <style>html{background:#050506}body{margin:0;color:#f2f0ea}</style>
@@ -54,8 +74,9 @@
     <noscript>
       <p style="max-width:40rem;margin:4rem auto;padding:0 1.5rem;font:18px/1.6 sans-serif">
         Angad Sharma, Software Engineer II at JPMorganChase, Bengaluru. This site needs JavaScript. The
-        <a style="color:#ff3b1d" href="./Angad_Sharma_Resume.pdf">résumé PDF</a> does not, and neither does
-        <a style="color:#ff3b1d" href="https://www.linkedin.com/in/angadsharma99">LinkedIn</a>.
+        <a style="color:#ff3b1d" href="./Angad_Sharma_Resume.pdf">résumé PDF</a> does not, and neither do
+        <a style="color:#ff3b1d" href="https://www.linkedin.com/in/angadsharma99">LinkedIn</a> and
+        <a style="color:#ff3b1d" href="https://github.com/angadhsharma99">GitHub</a>.
       </p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>

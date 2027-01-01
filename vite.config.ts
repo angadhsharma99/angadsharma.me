@@ -33,7 +33,9 @@ const designPixels = {
 declare const process: { env: Record<string, string | undefined> };
 const site = (process.env.VITE_SITE_URL || 'https://angadsharma.me').replace(/\/+$/, '');
 
-/** Fills in __SITE__ in index.html, and writes robots.txt and sitemap.xml. */
+const today = new Date().toISOString().slice(0, 10);
+
+/** Fills in __SITE__ and __TODAY__ in index.html, and writes robots.txt and sitemap.xml. */
 const siteAddress = (single: boolean): Plugin => ({
   name: 'site-address',
   transformIndexHtml(html) {
@@ -42,12 +44,12 @@ const siteAddress = (single: boolean): Plugin => ({
       const icon = encodeURIComponent(String(readFileSync('public/favicon.svg', 'utf8')));
       html = html.replace('./favicon.svg', `data:image/svg+xml,${icon}`).replace(/^.*apple-touch-icon.*\n/m, '');
     }
-    return html.replaceAll('__SITE__', site);
+    return html.replaceAll('__SITE__', site).replaceAll('__TODAY__', today);
   },
   generateBundle() {
     if (single) return;
     this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n` });
-    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site}/</loc></url>\n</urlset>\n` });
+    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site}/</loc><lastmod>${today}</lastmod></url>\n</urlset>\n` });
   },
 });
 
