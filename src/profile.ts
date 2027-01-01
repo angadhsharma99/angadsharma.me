@@ -78,6 +78,10 @@ export interface Profile {
   /** `accent` is set in the serif italic. */
   positioning: { before: string; accent: string; after: string };
   summary: string;
+  /** The opening lines of the page. The résumé keeps `summary`. */
+  lead: string;
+  /** The current job, as the page tells it. Public wording only: the same facts as the role below. */
+  now: { since: string; lede: string; project: string; work: { name: string; body: string }[] };
   metrics: Metric[];
   capabilities: Capability[];
   stack: { group: string; items: string[] }[];
@@ -111,6 +115,18 @@ export const PROFILE_DATA: Profile = {
   positioning: { before: 'Backend engineer for', accent: 'financial systems', after: '.' },
   summary:
     'Java, Spring Boot, and distributed backend systems. Four years on order-to-cash software at HighRadius, and now international client onboarding at JPMorganChase.',
+
+  lead: 'I build the Java backends that bring corporate and institutional clients on board, across international jurisdictions. Before that, four years on order-to-cash software at HighRadius.',
+  now: {
+    since: 'Since September 2025, in Bengaluru',
+    lede: 'Java backend systems for global corporate and institutional client onboarding, across international jurisdictions.',
+    project: 'registry-integration',
+    work: [
+      { name: 'Corporate registry integration', body: 'Architected and delivered single-handedly, end to end. Legal profiles, directors, ownership and filings now arrive automatically, where documents used to be collected by hand.' },
+      { name: 'From onboarding to treasury', body: 'Service-to-service integrations that carry a new client from digital onboarding into treasury channels, wire transfers and transaction banking services.' },
+      { name: 'Fault-tolerant services', body: 'Java and Spring Boot microservices for multi-market onboarding, with strict contract validation, idempotent APIs, automated testing and security controls.' },
+    ],
+  },
 
   // Each one says where it is from, because the hero puts them next to the current employer.
   metrics: [
@@ -420,8 +436,8 @@ export const PROFILE_DATA: Profile = {
         nodes: [
           { id: 'dom', label: 'HTML layout', x: 11, y: 14, detail: 'Cards and words are normal elements. Each registers its box with the stage, so layout, text selection and screen readers work as usual.' },
           { id: 'ticker', label: 'One clock', x: 11, y: 46, detail: 'A single animation loop runs scroll, springs, canvases and the stage in a fixed order, so the glass never lags the card it belongs to.' },
-          { id: 'field', label: 'Light field', x: 38, y: 30, detail: 'Light through moving water. The shader finds which ray lands on each point and brightens it by how tightly the surface squeezed it. Drawn at under half the screen size.' },
-          { id: 'scene', label: 'Scene + words', x: 63, y: 30, detail: 'The light and the oversized type are composed into one texture, and its mip chain is rebuilt every frame.' },
+          { id: 'field', label: 'Light field', x: 38, y: 30, detail: 'Light through moving water. The shader finds which ray lands on each point and brightens it by how tightly the surface squeezed it. Drawn smaller than the screen, then fitted back with a cubic curve so the folds stay smooth.' },
+          { id: 'scene', label: 'Scene + words', x: 63, y: 30, detail: 'The light and the oversized type are composed into one texture, and its mip chain is rebuilt every frame. As they come and go, the words break into hundreds of thousands of points of light.' },
           { id: 'glass', label: 'Glass pass', x: 88, y: 14, detail: 'Nine wavelengths go in through the bevel, across the pane and out of the back by Snell’s law. Reflection comes from the index of refraction, and each pane casts a shadow and a line of focused light.' },
           { id: 'svg', label: 'SVG lens', x: 88, y: 46, detail: 'The rails and command line float over live HTML the shader cannot see, so they refract it with a displacement-map filter instead.' },
         ],
@@ -434,9 +450,9 @@ export const PROFILE_DATA: Profile = {
       ],
       impact: [
         { label: 'Draw calls for each pane of glass', before: 4, after: 2, unit: '' },
-        { label: 'Light-field pixels shaded, share of screen', before: 100, after: 17, unit: '%' },
+        { label: 'Light-field pixels shaded, share of screen', before: 100, after: 64, unit: '%' },
       ],
-      impactNote: 'Compared with separate blur, displacement, highlight and shadow passes for each pane, and a full-resolution light field at 1× scale.',
+      impactNote: 'Compared with separate blur, displacement, highlight and shadow passes for each pane, and a full-resolution light field at 1× scale. Phones shade 17%.',
       outcomes: [],
     },
   ],

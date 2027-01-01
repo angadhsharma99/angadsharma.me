@@ -2,6 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { PROFILE_DATA } from './profile';
 import { downloadPdf, savePdf } from './ui/resumePdf';
 import { LightStage } from './glass/LightStage';
+import { startLight } from './ui/light';
 import { startInput, scrollToSection } from './engine/input';
 import { optics, setOptics } from './engine/optics';
 import { startKinetics } from './engine/kinetic';
@@ -19,6 +20,7 @@ import { startRemote } from './engine/remote';
 import { Hero } from './sections/Hero';
 import { Craft } from './sections/Craft';
 import { Mesh } from './sections/Mesh';
+import { Now } from './sections/Now';
 import { Work } from './sections/Work';
 import { Career } from './sections/Career';
 import { EarlyBuilds } from './sections/EarlyBuilds';
@@ -32,7 +34,7 @@ import { Resume } from './sections/Resume';
 
 type Overlay = { kind: 'palette' } | { kind: 'menu' } | { kind: 'resume' } | { kind: 'project' | 'role'; id: string } | null;
 
-const SECTIONS_BELOW = [Mesh, Work, Career, EarlyBuilds, Craft, Lab, Contact];
+const SECTIONS_BELOW = [Now, Mesh, Work, Career, EarlyBuilds, Craft, Lab, Contact];
 putToSleep(SECTIONS_BELOW.length);
 function Wake({ i }: { i: number }) {
   useEffect(() => woke(i), [i]);
@@ -93,7 +95,7 @@ export default function App() {
       toast(isSoundOn() ? 'Sound on' : 'Sound off');
     },
     cycleSignal: () => {
-      const next = getSignal() === 'vermilion' ? 'lime' : 'vermilion';
+      const next = getSignal() === 'red' ? 'lime' : 'red';
       setSignal(next);
       toast(`Signal: ${SIGNALS[next].label.toLowerCase()}`);
     },
@@ -109,7 +111,7 @@ export default function App() {
   }), [toast]);
 
   useEffect(() => {
-    const stops = [startGrid(), startInput(), startKinetics(), startSound(), startService(), startRemote()];
+    const stops = [startGrid(), startInput(), startKinetics(), startSound(), startLight(), startService(), startRemote()];
     setSignal(getSignal());
     setOptics({});
     const id = location.hash.slice(1);
