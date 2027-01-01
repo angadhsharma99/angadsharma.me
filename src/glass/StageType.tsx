@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react';
-import { addWord, type StageWord } from '../engine/stage';
+import { addWord, stageStats, type StageWord } from '../engine/stage';
 import { onceSeen } from '../engine/sight';
 import { motion, onResize, onTick } from '../engine/ticker';
 
@@ -14,7 +14,7 @@ const TONES = {
  * paint and nothing moves when the font arrives. A word that is not listed here is measured instead.
  */
 const WIDTHS: Record<string, number> = {
-  ANGAD: 2.482, SHARMA: 3.137, 'ANGAD SHARMA': 5.839, TRAJECTORY: 4.5245, SYSTEMS: 3.459, BEND: 1.9185, LIGHT: 2.029,
+  ANGAD: 2.482, SHARMA: 3.137, 'ANGAD SHARMA': 5.839, TRAJECTORY: 4.5245, JPMORGANCHASE: 6.4855, SYSTEMS: 3.459, BEND: 1.9185, LIGHT: 2.029,
 };
 
 interface StageTypeProps {
@@ -26,15 +26,19 @@ interface StageTypeProps {
   sway?: number;
   lit?: number;
   parallax?: number;
-  /** Seconds before the curtain starts, once in view. */
+  /** Seconds before it arrives, once in view. */
   delay?: number;
   /** Scales the type so the word spans its parent edge to edge. */
   fit?: boolean;
-  /** Letter spacing in em, for words that open the page. Their curtain runs in CSS until the stage takes over. */
+  /** Letter spacing in em, for words that open the page. Plain CSS shows them if the stage is slow to start. */
   opening?: number;
   decorative?: boolean;
   style?: CSSProperties;
 }
+
+/** Seconds for loose light to become a word, and ms after which CSS has shown it instead. See `.opening`. */
+const SETTLES = 1.45;
+const LATE = 1700;
 
 /** Close to cubic-bezier(.19, 1, .22, 1). */
 const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
@@ -70,19 +74,27 @@ export function StageType({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const w: StageWord = { el, text, alpha, lit, parallax, tone: TONES[tone], sway, reveal: motion.reduced ? 1 : 0, dirty: true, visible: true };
+    const w: StageWord = { el, text, alpha, lit, parallax, tone: TONES[tone], sway, reveal: motion.reduced ? 1 : 0, loose: tone !== 'ghost', opens: opening !== undefined, dirty: true, visible: true };
     word.current = w;
     const remove = addWord(w);
     let stop: (() => void) | null = null;
     const unsee = onceSeen(el, () => {
       if (w.reveal >= 1) return;
-      // Pick the curtain up where CSS has got to.
-      const running = el.getAnimations?.()[0]?.currentTime;
-      let t = (typeof running === 'number' ? running / 1000 : 0) - delay;
+      const lasts = w.loose ? SETTLES : 0.85;
+      let t = -delay;
+      let shown = 0;
       stop = onTick((dt) => {
+        // Nobody sees the light before the stage is up. If plain CSS has already shown the word, leave it be.
+        if (!stageStats.supported) {
+          const running = el.getAnimations?.()[0]?.currentTime;
+          if (typeof running === 'number') shown = running;
+          return;
+        }
+        if (shown > LATE) t = lasts;
         t += dt;
-        w.reveal = easeOutExpo(Math.min(1, Math.max(0, t / 1.25)));
-        if (t >= 1.25) {
+        const p = Math.min(1, Math.max(0, t / lasts));
+        w.reveal = w.loose ? 1 - (1 - p) ** 1.7 : easeOutExpo(p);
+        if (t >= lasts) {
           w.reveal = 1;
           stop?.();
         }
@@ -99,7 +111,7 @@ export function StageType({
     };
   }, [text, alpha, tone, sway, lit, parallax, delay]);
 
-  const size: CSSProperties = !known ? {} : fit ? { fontSize: `calc(100cqi / ${known})` } : opening === undefined ? {} : { width: `${(known + text.length * opening).toFixed(4)}em`, animationDelay: `${delay}s` };
+  const size: CSSProperties = !known ? {} : fit ? { fontSize: `calc(100cqi / ${known})` } : opening === undefined ? {} : { width: `${(known + text.length * opening).toFixed(4)}em`, animationDelay: `${1.6 + delay}s` };
   return (
     <span ref={ref} className={`stage-type${known && (fit || opening !== undefined) ? ' set' : ''}${opening === undefined ? '' : ' opening'} ${className}`} style={{ ...size, ...style, '--type-tone': `rgb(${TONES[tone].map((c) => Math.round(c * 255)).join(' ')} / ${alpha})` } as CSSProperties} aria-hidden={decorative || undefined}>
       {text}
