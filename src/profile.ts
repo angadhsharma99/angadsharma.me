@@ -89,7 +89,7 @@ export interface Profile {
   recommendations: { quote: string; name: string; title: string; relation: string }[];
   contact: { before: string; accent: string; after: string; body: string };
   email: string;
-  links: { id: 'linkedin'; label: string; href: string }[];
+  links: { id: 'linkedin' | 'github'; label: string; href: string }[];
   site: string;
 }
 
@@ -561,7 +561,10 @@ export const PROFILE_DATA: Profile = {
     body: 'Tell me what it does, where it slows down and what it has to get right. I read everything and reply from Bengaluru.',
   },
   email: 'angadsharma99@gmail.com',
-  links: [{ id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/angadsharma99/' }],
+  links: [
+    { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/angadsharma99/' },
+    { id: 'github', label: 'GitHub', href: 'https://github.com/angadhsharma99' },
+  ],
   site: 'https://angadsharma.me',
 };
 

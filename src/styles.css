@@ -454,10 +454,11 @@ html[data-gl=off] .mesh-flat{display:block}
 .mail{position:relative;display:block;width:100%;margin-top:clamp(50px,9svh,90px);padding:20px var(--gutter) 24px;border-block:1px solid var(--hair);font:850 clamp(33px,8.1vw,150px)/.9 var(--display);letter-spacing:-.006em;background:rgba(5,5,6,.6)}
 .mail-wipe{position:absolute;inset:0;padding:inherit;background:var(--sig);color:var(--carbon);clip-path:inset(0 100% 0 0);transition:clip-path .8s var(--snap)}
 @media(hover:hover){.mail:hover .mail-wipe{clip-path:inset(0)}}.mail:focus-visible .mail-wipe{clip-path:inset(0)}
-.wires{margin:0 var(--gutter);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.wires{margin:0 var(--gutter);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .wires li{border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);background:rgba(5,5,6,.5)}.wires li:first-child{border-left:1px solid var(--hair)}
-.wires[data-four]{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:1240px){.wires[data-four]{grid-template-columns:repeat(2,minmax(0,1fr))}.wires[data-four] li:nth-child(odd){border-left:1px solid var(--hair)}}
+.wires[data-five]{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* Two links over three, where five across would be too narrow for an address */
+@media(max-width:1800px){.wires[data-five]{grid-template-columns:repeat(6,minmax(0,1fr))}.wires[data-five] li{grid-column:span 2}.wires[data-five] li:nth-child(-n+2){grid-column:span 3}.wires[data-five] li:nth-child(3){border-left:1px solid var(--hair)}}
 .wires .magnetic{display:block}
 .wires a,.wires button,.now{width:100%;display:grid;gap:3px;padding:20px 22px 22px;text-decoration:none}
 .wires a span:first-child,.wires button span:first-child{font:800 34px/.95 var(--display);text-transform:uppercase}
@@ -737,7 +738,7 @@ html[data-gl=off] .mesh-flat{display:block}
 @media(max-width:699px){
   .side.s0,.side.s1,.side.s2,.u-heap,.u-threads,.u-persistence,.u-events,.u-rules,.u-trace{grid-column:1/-1;grid-row:auto;margin:0 0 16px}
 }
-@media(max-width:900px){.wires,.wires[data-four]{grid-template-columns:repeat(2,minmax(0,1fr))}.wires li,.wires li:first-child{border-left:0}.wires[data-four] li:nth-child(odd),.wires li:nth-child(odd){border-left:1px solid var(--hair)}}
+@media(max-width:900px){.wires,.wires[data-five]{grid-template-columns:repeat(2,minmax(0,1fr))}.wires li,.wires li:first-child{border-left:0}.wires[data-five] li:nth-child(n){grid-column:auto}.wires[data-five] li:last-child{grid-column:1/-1}.wires[data-five] li:nth-child(odd),.wires li:nth-child(odd){border-left:1px solid var(--hair)}}
 @media(max-width:480px){.dossier-facts{display:block}.dossier-bar>span:not(:first-child){display:none}.resume-bar .print-key{display:none}}
 @media(max-width:640px){
   body{font-size:16.5px}
@@ -747,7 +748,7 @@ html[data-gl=off] .mesh-flat{display:block}
   .side-in .drawing,.s1 .side-in .drawing,.s2 .side-in .drawing{height:240px}
   .certs a{grid-template-columns:minmax(0,1fr) 20px}.certs a strong,.certs a span,.certs a time{grid-column:1}.certs a svg{grid-column:2;grid-row:1}
   .mesh-live span{flex:1 1 40%;white-space:nowrap}.mesh-live b{min-width:5ch}
-  .wires,.wires[data-four]{grid-template-columns:minmax(0,1fr)}.wires li,.wires li:first-child,.wires[data-four] li{border-left:1px solid var(--hair)}
+  .wires,.wires[data-five]{grid-template-columns:minmax(0,1fr)}.wires li,.wires li:first-child,.wires[data-five] li{border-left:1px solid var(--hair)}
   .colophon-bar .glass>div{padding:0 18px 0 30px;font-size:14.5px}
 }
 /* Folded outer screens */
