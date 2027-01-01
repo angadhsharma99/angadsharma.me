@@ -50,6 +50,7 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
   const commands = useMemo<Command[]>(() => [
     { id: 'copy', group: 'Do', label: 'Copy email address', hint: PROFILE_DATA.email, keys: 'E', words: 'contact mail hire', run: app.copyEmail },
     { id: 'linkedin', group: 'Do', label: 'Open LinkedIn profile', keys: 'I', words: 'link social connect contact', now: true, run: () => app.openLink(PROFILE_DATA.links[0].href, 'LinkedIn') },
+    { id: 'github', group: 'Do', label: 'Open GitHub profile', words: 'link social code source repository', now: true, run: () => app.openLink(PROFILE_DATA.links[1].href, 'GitHub') },
     { id: 'resume', group: 'Do', label: 'Open résumé', keys: 'R', words: 'resume cv print', run: app.openResume },
     { id: 'resume-pdf', group: 'Do', label: 'Download résumé PDF', words: 'resume cv get file save', now: true, run: app.getResumePdf },
     { id: 'light', group: 'Do', label: 'Change background light', keys: 'L', words: 'ambient shader dim off intensity', run: app.cycleAmbient },
