@@ -27,8 +27,8 @@ export function Contact() {
         <span className="mail-wipe" aria-hidden="true"><span>{user}<wbr />@{host}</span></span>
       </button>
 
-      <ul className="wires" data-four={pdf || undefined}>
-        {P.links.map((l) => <li key={l.id}><Magnetic pull={0.1}><a href={l.href} target="_blank" rel="noreferrer" data-cue="Visit"><span>{l.label}</span><span>{l.href.replace(/^https:\/\/www\.|\/$/g, '')}</span></a></Magnetic></li>)}
+      <ul className="wires" data-five={pdf || undefined}>
+        {P.links.map((l) => <li key={l.id}><Magnetic pull={0.1}><a href={l.href} target="_blank" rel="me noreferrer" data-cue="Visit"><span>{l.label}</span><span>{l.href.replace(/^https:\/\/(www\.)?|\/$/g, '')}</span></a></Magnetic></li>)}
         {pdf && <li><Magnetic pull={0.1}><button type="button" onClick={app.getResumePdf} data-cue="Save"><span>Résumé PDF</span><span>Download the one-page version</span></button></Magnetic></li>}
         <li><Magnetic pull={0.1}><button type="button" onClick={app.openResume} data-cue="Open"><span>Résumé</span><span>Read it on this page</span></button></Magnetic></li>
         <li className="now"><span><i className="pulse" aria-hidden="true" />{P.availability.label}</span><span>It is <Clock /> here</span></li>
