@@ -11,7 +11,7 @@ function decode(el: HTMLElement, text: string, seconds: number): () => void {
   const start = performance.now();
   let flip = 0;
   const stop = onTick((dt) => {
-    const t = (performance.now() - start) / 1000 / seconds;
+    const t = (performance.now() - start) / 1000 / (seconds * 0.7);
     flip += dt;
     if (t >= 1) {
       el.textContent = text;

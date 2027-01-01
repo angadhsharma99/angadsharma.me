@@ -32,11 +32,12 @@ export function useApp(): AppActions {
 }
 
 export const SECTIONS = [
-  { id: 'home', n: '00', label: 'Index' },
+  { id: 'home', n: '00', label: 'Start' },
+  { id: 'now', n: '00', label: 'JPMorganChase' },
   { id: 'work', n: '01', label: 'Work' },
-  { id: 'career', n: '02', label: 'Trajectory' },
+  { id: 'career', n: '02', label: 'Career' },
   { id: 'craft', n: '03', label: 'Systems' },
-  { id: 'lab', n: '04', label: 'Calibration' },
+  { id: 'lab', n: '04', label: 'Glass' },
   { id: 'contact', n: '05', label: 'Contact' },
 ] as const;
 

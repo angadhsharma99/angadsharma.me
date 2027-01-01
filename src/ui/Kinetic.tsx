@@ -45,8 +45,8 @@ export function Kinetic({ as: Tag = 'h2', before, accent, after = '', className 
     <Tag ref={ref} className={`kinetic ${className}`}>
       {parts.map(({ w, slab }, i) => (
         <span key={`${w}${i}`}>
-          <span className="cut" style={{ transitionDelay: `${i * 55}ms` }}>
-            <span style={{ transitionDelay: `${i * 55}ms` }}>{slab ? <><mark>{w}</mark>{glue}</> : w}</span>
+          <span className="cut" style={{ transitionDelay: `${i * 36}ms` }}>
+            <span style={{ transitionDelay: `${i * 36}ms` }}>{slab ? <><mark>{w}</mark>{glue}</> : w}</span>
           </span>{i < parts.length - 1 ? ' ' : ''}
         </span>
       ))}
@@ -67,7 +67,6 @@ export function Decode({ value, decimals = 0, prefix = '', suffix = '' }: Decode
   return <Scramble text={text} on="view" seconds={1.1} className="num" />;
 }
 
-/** `[01 // WORK]` */
-export function Index({ n, label, as: Tag = 'p' }: { n: string; label: string; as?: 'p' | 'h3' }) {
-  return <Tag className="index"><Scramble text={`[${n} // ${label.toUpperCase()}]`} on="view" seconds={0.8} /></Tag>;
+export function Index({ label, as: Tag = 'p' }: { n?: string; label: string; as?: 'p' | 'h3' }) {
+  return <Tag className="index">{label}</Tag>;
 }

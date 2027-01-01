@@ -20,7 +20,7 @@ export function Menu({ onClose }: { onClose: () => void }) {
     <Dialog label="Menu" onClose={onClose} className="menu-dialog">
       <FloatingGlass bevel={10} thickness={20} blur={14} className="menu">
         <div className="menu-bar">
-          <span>[Index]</span>
+          <span>Contents</span>
           <button type="button" className="shut" data-autofocus aria-label="Close the menu" onClick={onClose}><IconClose /></button>
         </div>
         <div className="menu-body" data-arrows>

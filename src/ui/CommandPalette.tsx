@@ -55,7 +55,7 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
     { id: 'resume-pdf', group: 'Do', label: 'Download résumé PDF', words: 'resume cv get file save', now: true, run: app.getResumePdf },
     { id: 'light', group: 'Do', label: 'Change background light', keys: 'L', words: 'ambient shader dim off intensity', run: app.cycleAmbient },
     { id: 'sound', group: 'Do', label: 'Sound on or off', keys: 'S', words: 'audio mute unmute click volume', run: app.toggleSound },
-    { id: 'signal', group: 'Do', label: 'Swap signal colour', keys: 'C', words: 'accent theme vermilion lime orange color', run: app.cycleSignal },
+    { id: 'signal', group: 'Do', label: 'Swap signal colour', keys: 'C', words: 'accent theme red lime color', run: app.cycleSignal },
     { id: 'debug', group: 'Do', label: 'Toggle optical debug mode', keys: 'D', words: 'normals glass shader', run: app.toggleDebug },
     ...ENDPOINTS.map((e) => ({
       id: `get-${e.id}`, group: 'Requests', label: `GET ${e.path}`, hint: e.about, words: 'actuator api rest endpoint json http send', run: () => app.request(e.id),
@@ -76,8 +76,8 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
     ...PROFILE_DATA.certificates.map((c, i) => ({
       id: `cert-${i}`, group: 'Certificates', label: c.name, hint: c.issuer, words: `certificate credential course ${c.date}`, now: true, run: () => app.openLink(c.href, 'the certificate'),
     })),
-    ...SECTIONS.map((s) => ({ id: `go-${s.id}`, group: 'Go to', label: s.label, hint: `[${s.n}]`, words: 'section jump', run: () => app.go(s.id) })),
-    ...PLACES.map((p) => ({ id: `go-${p.id}`, group: 'Go to', label: p.label, hint: `[${p.n}]`, words: `section jump ${p.words}`, run: () => app.go(p.id) })),
+    ...SECTIONS.map((s) => ({ id: `go-${s.id}`, group: 'Go to', label: s.label, words: 'section jump', run: () => app.go(s.id) })),
+    ...PLACES.map((p) => ({ id: `go-${p.id}`, group: 'Go to', label: p.label, words: `section jump ${p.words}`, run: () => app.go(p.id) })),
   ], [app, threads, cache, gc, fault]);
 
   const shown = useMemo(() => {
@@ -142,7 +142,7 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
           ))}
           {!shown.length && <li className="cli-empty">Nothing matches “{query}”. Try “email”, “work” or “rules”.</li>}
         </ul>
-        <p className="cli-foot"><span>[↑↓] move</span><span>[Enter] run</span><span>[Esc] close</span></p>
+        <p className="cli-foot"><span>Arrows to move</span><span>Enter to run</span><span>Esc to close</span></p>
       </FloatingGlass>
     </Dialog>
   );

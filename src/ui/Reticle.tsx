@@ -13,7 +13,7 @@ const TARGETS = 'a, button, [role=option], [role=button], input';
 /** Design px. */
 const LENS_SIZE = 176;
 const CUT: Cut = [0, 34, 0, 34];
-const PULL = { stiffness: 300, damping: 25, mass: 1 };
+const PULL = { stiffness: 546, damping: 33.8, mass: 1 };
 
 /**
  * Drafting reticle in place of the arrow. The cross sits exactly on the pointer. Four brackets
@@ -44,7 +44,7 @@ function Cursor() {
     const right = new Spring(pointer.x, PULL);
     const top = new Spring(pointer.y, PULL);
     const bottom = new Spring(pointer.y, PULL);
-    const open = new Spring(0, { stiffness: 240, damping: 24, mass: 1 });
+    const open = new Spring(0, { stiffness: 437, damping: 32.4, mass: 1 });
     let over: Element | null = null;
     let inspecting = false;
     let own = false;
