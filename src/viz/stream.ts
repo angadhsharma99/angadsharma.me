@@ -1,5 +1,5 @@
 import type { Viz } from '../ui/VizCanvas';
-import { INK, bone, metal, sig } from '../engine/theme';
+import { INK, bone, metal, sig, pane } from '../engine/theme';
 
 type Check = [expression: string, ok: boolean];
 type Tok = [text: string, tone?: 'key' | 'text' | 'call' | 'value', check?: Check];
@@ -101,7 +101,7 @@ export function createStream(control: StreamControl): Viz {
           else { ctx.moveTo(mx - 4, my - 4); ctx.lineTo(mx + 4, my + 4); ctx.moveTo(mx + 4, my - 4); ctx.lineTo(mx - 4, my + 4); }
           ctx.stroke();
         }
-        ctx.fillStyle = tone ? TONES[tone]() : '#a4a6ac';
+        ctx.fillStyle = tone ? TONES[tone]() : INK.mute;
         ctx.fillText(text, x, y);
         x += tw;
       }
@@ -111,7 +111,7 @@ export function createStream(control: StreamControl): Viz {
         const label = `${expression}  ${ok ? 'true' : 'false'}`;
         const bw = ctx.measureText(label).width + 24;
         const bx = Math.min(live.x, w - bw - 1);
-        ctx.fillStyle = 'rgba(16,16,18,.98)';
+        ctx.fillStyle = pane(0.98);
         ctx.strokeStyle = ok ? bone(0.6) : sig(0.7);
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.rect(bx + 0.5, live.y + 9, bw - 1, 28); ctx.fill(); ctx.stroke();

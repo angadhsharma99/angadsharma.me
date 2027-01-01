@@ -40,7 +40,7 @@ export const createOrbit = (stack: { group: string; items: string[] }[]): Viz =>
         ctx.strokeStyle = ring === focus && glow > 0.1 ? INK.sig : colors[ring % 4];
         ctx.globalAlpha = ring === focus ? 0.24 + glow * 0.5 : 0.24 - glow * 0.12;
         ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.ellipse(cx, cy, r, r * flat, 0, 0, 7); ctx.stroke();
+        /* no rings: the skills themselves show the path */ void flat; void r;
       });
       ctx.globalAlpha = 1;
       const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, 34);

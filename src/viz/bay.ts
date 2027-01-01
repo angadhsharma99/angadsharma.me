@@ -1,5 +1,5 @@
 import type { Viz } from '../ui/VizCanvas';
-import { bone, chamferPath, INK, metal, sig } from '../engine/theme';
+import { bone, chamferPath, INK, metal, sig, pane } from '../engine/theme';
 import { clamp } from '../engine/spring';
 import { drawFlow, heat, LAYOUT, watchFlow, type NodeId } from '../jvm/flow';
 import { APPS, breaker, config, history, MODEL, ms, SAMPLES, stats, topic } from '../jvm/service';
@@ -32,7 +32,7 @@ export function createBayMesh(): Viz {
         const out = id === 'b' && breaker.state === 'OPEN';
         const sick = (id === 'b' && config.fault) || (id === 'redis' && !config.cache) || (id === 'consumers' && topic.alive.includes(false)) || (id === 'sec' && stats.shed > 500) || (id === 'hikari' && stats.poolActive > MODEL.pool * 0.95);
         chamferPath(ctx, cx - bw / 2, cy - bh / 2, bw, bh, 7);
-        ctx.fillStyle = '#0b0b0d';
+        ctx.fillStyle = INK.void;
         ctx.fill();
         ctx.fillStyle = sick || out ? sig(0.12) : bone(heat[id] * 0.16);
         ctx.fill();
@@ -70,7 +70,7 @@ export function createWindow(): Viz {
       }
       if (breaker.state === 'HALF_OPEN') {
         // The trial calls that decide whether it closes.
-        ctx.fillStyle = 'rgba(6,6,7,.82)';
+        ctx.fillStyle = pane(0.82);
         ctx.fillRect(0, 0, cols * c, rows * c);
         const s = Math.min(26, w / 13);
         for (let i = 0; i < MODEL.probes; i++) {

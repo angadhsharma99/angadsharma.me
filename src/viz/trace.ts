@@ -1,5 +1,5 @@
 import type { Viz } from '../ui/VizCanvas';
-import { INK, bone, sig, chamferPath } from '../engine/theme';
+import { INK, bone, sig, chamferPath, pane } from '../engine/theme';
 import { Spring, SPRINGS } from '../engine/spring';
 
 /** Trace board in its own units: 1 unit is 1 ms, rows are 19 units apart. */
@@ -49,7 +49,7 @@ export const createTrace = (): Viz => {
           // A bar cut off by the edge of the loupe goes without its label.
           if (view && fits(view, sx, top + 3, sx + wide, top + 8.6)) {
             ctx.globalAlpha = 1;
-            ctx.fillStyle = '#050506';
+            ctx.fillStyle = INK.void;
             ctx.fillText('query', sx + wide / 2, top + 5.2);
             ctx.fillText(`#${k + 1}`, sx + wide / 2, top + 8);
           }
@@ -68,14 +68,14 @@ export const createTrace = (): Viz => {
         const name = ctx.measureText(s.name).width;
         const x0 = [l, l + view.cut, Math.min(s.to, view.r) - 1.4 - name].find((v) => v + name <= Math.min(s.to, view.r) - 1 && fits(view, v, top + h / 2 - 2.4, v + name, top + h / 2 + 2.4));
         if (x0 === undefined) continue;
-        ctx.fillStyle = s.tone > 0.5 ? '#050506' : INK.bone;
+        ctx.fillStyle = s.tone > 0.5 ? INK.void : INK.bone;
         ctx.fillText(s.name, x0, top + h / 2 + 1.25);
         continue;
       }
       const inside = i === 0;
       const after = !inside && s.to < 240 && !s.many;
       ctx.font = `500 9px ${INK.text}`;
-      ctx.fillStyle = inside ? '#050506' : '#c9c8c4';
+      ctx.fillStyle = inside ? INK.void : INK.soft;
       ctx.textAlign = inside || after ? 'left' : 'right';
       ctx.fillText(s.name, inside ? 6 : after ? s.to + 5 : s.from - 5, top + h - 2.6);
     }
@@ -125,7 +125,7 @@ export const createTrace = (): Viz => {
       const rim = reach - 6 / Z / K;
       board(ctx, { l: mid - rim, r: mid + rim, t: level - rim, b: level + rim, cut: cut / Z / K });
       ctx.restore();
-      ctx.strokeStyle = 'rgba(5,5,6,.85)'; ctx.lineWidth = 7;
+      ctx.strokeStyle = pane(0.85); ctx.lineWidth = 7;
       chamferPath(ctx, cx - r, cy - r, r * 2, r * 2, cut); ctx.stroke();
       ctx.strokeStyle = onMany ? INK.sig : INK.bone; ctx.lineWidth = 1.5;
       chamferPath(ctx, cx - r, cy - r, r * 2, r * 2, cut); ctx.stroke();

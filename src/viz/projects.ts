@@ -1,5 +1,5 @@
 import type { Viz } from '../ui/VizCanvas';
-import { INK, bone, metal, sig, dot } from '../engine/theme';
+import { INK, bone, metal, sig, dot, pane } from '../engine/theme';
 import { optics } from '../engine/optics';
 import { clamp, lerp, smoothstep } from '../engine/spring';
 import type { VisualId } from '../profile';
@@ -53,7 +53,7 @@ export const createRefraction = (): Viz => {
         ctx.strokeStyle = bone(0.55); ctx.lineWidth = 1.25;
         ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(ax, ay); ctx.stroke();
         const tick = ((t * 0.32 + i * 0.13) % 1) * d1;
-        ctx.fillStyle = 'rgba(255,255,255,.85)'; dot(ctx, dir[0] * tick, oy + dir[1] * tick, 1.6);
+        ctx.fillStyle = bone(0.85); dot(ctx, dir[0] * tick, oy + dir[1] * tick, 1.6);
         for (const [k, color] of [[-1, 'rgba(255,92,72,.62)'], [0, 'rgba(92,235,130,.52)'], [1.3, 'rgba(86,130,255,.85)']] as const) {
           const m = Math.max(1.0001, ior + k * spread * 0.13);
           const inside = snell(dir[0], dir[1], (ax - c1) / R, (ay - cy) / R, 1 / m);
@@ -213,12 +213,12 @@ const createOffload = (): Viz => {
       for (let l = 0; l < 3; l++) {
         heat[l] += (clamp((near[l] - 2) / 9) - heat[l]) * Math.min(1, dt * 1.6);
         const y = laneY(l), a = heat[l];
-        ctx.fillStyle = a > 0.5 ? sig(0.2 + a * 0.5) : 'rgba(22,22,25,.92)';
+        ctx.fillStyle = a > 0.5 ? sig(0.2 + a * 0.5) : pane(0.92);
         ctx.strokeStyle = a > 0.5 ? INK.sig : bone(0.45);
         ctx.beginPath(); ctx.rect(wx - 34, y - 15, 68, 30); ctx.fill(); ctx.stroke();
         ctx.fillStyle = INK.bone; ctx.textAlign = 'center'; ctx.fillText(`UI VM ${l + 1}`, wx, y + 5);
       }
-      ctx.fillStyle = 'rgba(22,22,25,.92)'; ctx.strokeStyle = bone((0.3 + mix * 0.7));
+      ctx.fillStyle = pane(0.92); ctx.strokeStyle = bone((0.3 + mix * 0.7));
       ctx.beginPath(); ctx.rect(wx - 58, apiY - 18, 116, 36); ctx.fill(); ctx.stroke();
       ctx.fillStyle = INK.bone; ctx.fillText('API layer', wx, apiY + 5);
       ctx.textAlign = 'left'; ctx.fillStyle = mix > 0.5 ? INK.bone : INK.sig;
@@ -262,7 +262,7 @@ const createAgents = (): Viz => {
         ctx.fillStyle = v > 0.02 ? bone((0.12 + v * 0.62)) : bone((0.12 + near * 0.3));
         ctx.beginPath(); ctx.rect(x - s / 2, y - sh / 2, s, sh); ctx.fill();
         // Each cell is a small invoice: two lines and a total.
-        ctx.fillStyle = v > 0.35 ? 'rgba(5,5,6,.75)' : bone(0.34);
+        ctx.fillStyle = v > 0.35 ? pane(0.75) : bone(0.34);
         ctx.fillRect(x - s * 0.32, y - sh * 0.26, s * 0.64, 1.3);
         ctx.fillRect(x - s * 0.32, y - sh * 0.04, s * 0.42, 1.3);
         ctx.fillRect(x + s * 0.08, y + sh * 0.2, s * 0.24, 2);
@@ -433,7 +433,7 @@ const createRegistry = (): Viz => {
         const bh = gap * 0.56;
         ctx.strokeStyle = INK.line;
         ctx.beginPath(); ctx.moveTo(left + bw, y); ctx.lineTo(gate, h / 2 + (y - h / 2) * 0.3); ctx.stroke();
-        ctx.fillStyle = 'rgba(16,16,19,.94)'; ctx.strokeStyle = metal(0.8);
+        ctx.fillStyle = pane(0.94); ctx.strokeStyle = metal(0.8);
         ctx.beginPath(); ctx.rect(left, y - bh / 2, bw, bh); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = metal(0.45);
         for (let i = 1; i < 4; i++) { const ry = y - bh / 2 + (bh * i) / 4; ctx.beginPath(); ctx.moveTo(left + 7, ry); ctx.lineTo(left + bw - (i === 2 ? 22 : 9), ry); ctx.stroke(); }
@@ -489,10 +489,10 @@ const createRegistry = (): Viz => {
           ctx.beginPath(); ctx.moveTo(px, py + nh / 2); ctx.lineTo(px, mid); ctx.lineTo(x, mid); ctx.lineTo(x, y - nh / 2); ctx.stroke();
         }
         const owner = i === 5;
-        ctx.fillStyle = owner ? sig(0.2 + 0.12 * Math.sin(t * 4)) : i === 0 ? INK.bone : 'rgba(16,16,19,.95)';
+        ctx.fillStyle = owner ? sig(0.2 + 0.12 * Math.sin(t * 4)) : i === 0 ? INK.bone : pane(0.95);
         ctx.strokeStyle = owner ? INK.sig : bone(0.7);
         ctx.beginPath(); ctx.rect(x - nw / 2, y - nh / 2, nw, nh); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = i === 0 ? '#050506' : INK.bone; ctx.textAlign = 'center';
+        ctx.fillStyle = i === 0 ? INK.void : INK.bone; ctx.textAlign = 'center';
         ctx.fillText(name, x, y + 4.5, nw - 6);
       });
       ctx.globalAlpha = 1;
