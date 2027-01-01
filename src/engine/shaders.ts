@@ -90,7 +90,7 @@ vec3 caustic(vec2 q, float t, float depth, float soft){
   vec3 z = depth*(1.+vec3(-1.,0.,1.)*u_disp*.085);
   vec3 area = 1.+z*T+z*z*D;
   // A fold is infinitely thin. Spread it over the pixel it crosses, or it breaks into beads.
-  return 1./(sqrt(area*area+soft*soft)+fwidth(area)*1.35);
+  return 1./(sqrt(area*area+soft*soft)+fwidth(area)*1.1);
 }
 float blob(vec2 p, vec2 c, vec2 s){ vec2 d=(p-c)/s; return exp(-dot(d,d)); }
 
@@ -113,7 +113,7 @@ void main(){
   // Pull the water out along one diagonal and its caustics become ribbons.
   mat2 R = mat2(.906,-.423,.423,.906);
   vec2 r = R*p;
-  vec3 c1 = caustic(r*vec2(.62,2.35), t, 1.20, .12);
+  vec3 c1 = caustic(r*vec2(.62,2.35), t, 1.20, .15);
   vec3 c2 = caustic(r*vec2(.34,1.25)+vec2(4.7,9.1), t*.6, 1.10, .22);
   // Colour only at the folds. Everywhere else this is plain warm light on carbon.
   c1 = mix(vec3(dot(c1,vec3(.333))), c1, smoothstep(1.2,3.4,max(c1.r,max(c1.g,c1.b)))*.72);
@@ -153,8 +153,17 @@ export const SCENE_FS = `#version 300 es
 precision highp float;
 in vec2 v_uv; out vec4 o;
 uniform sampler2D u_tex; uniform vec2 u_view; uniform vec4 u_grid; uniform float u_cols, u_lines;
+// The light is worked out on a coarser grid. A cubic fit between its points keeps the folds smooth.
+vec3 smoothly(vec2 uv){
+  vec2 size = vec2(textureSize(u_tex,0)), p = uv*size-.5, f = fract(p); p -= f;
+  vec2 f2 = f*f, f3 = f2*f;
+  vec2 a = (1.-3.*f+3.*f2-f3)/6., b = (4.-6.*f2+3.*f3)/6., c = (1.+3.*f+3.*f2-3.*f3)/6., d = f3/6.;
+  vec2 g0 = a+b, g1 = c+d, h0 = (p-.5+b/g0)/size, h1 = (p+1.5+d/g1)/size;
+  return (textureLod(u_tex,h0,0.).rgb*g0.x+textureLod(u_tex,vec2(h1.x,h0.y),0.).rgb*g1.x)*g0.y
+       + (textureLod(u_tex,vec2(h0.x,h1.y),0.).rgb*g0.x+textureLod(u_tex,h1,0.).rgb*g1.x)*g1.y;
+}
 void main(){
-  vec3 c = textureLod(u_tex, v_uv, 0.).rgb;
+  vec3 c = smoothly(v_uv);
   vec2 px = vec2(v_uv.x, 1.-v_uv.y)*u_view;
   // u_grid: left edge, column width, row height, page scroll.
   vec2 cell = vec2((px.x-u_grid.x)/u_grid.y, (px.y+u_grid.w)/u_grid.z);
@@ -197,6 +206,12 @@ void main(){
   o = vec4(c,1.);
 }`;
 
+/** Adds the loose light to the scene, with a shoulder so that a crowd of points never clips. */
+export const GATHER_FS = `#version 300 es
+precision highp float;
+in vec2 v_uv; out vec4 o; uniform sampler2D u_tex;
+void main(){ vec3 c = texture(u_tex, v_uv).rgb; o = vec4(1.-exp(-c*1.35),0.); }`;
+
 export const TYPE_VS = `#version 300 es
 in vec2 a_pos; out vec2 v_uv;
 uniform vec4 u_rect; uniform vec2 u_view; uniform float u_skew, u_stretch;
@@ -215,7 +230,7 @@ in vec2 v_uv; out vec4 o;
 uniform sampler2D u_tex; uniform sampler2D u_field; uniform vec2 u_canvas;
 uniform float u_alpha, u_reveal, u_lit; uniform vec3 u_tone;
 void main(){
-  // Curtain: a hard edge falls through the word while it slides up into place.
+  // Curtain, for words that do not come apart: a hard edge falls through while it slides into place.
   vec2 uv = v_uv; uv.y -= (1.-u_reveal)*.34;
   if(uv.y<0. || v_uv.y>u_reveal*1.02) discard;
   float a = texture(u_tex, uv).a*u_alpha;

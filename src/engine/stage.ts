@@ -1,11 +1,12 @@
 import { frameState, motion, onResize, onTick, PRIORITY } from './ticker';
 import { pointer, scroll } from './input';
 import { optics } from './optics';
-import { clamp } from './spring';
+import { clamp, smoothstep } from './spring';
 import { shear } from './kinetic';
 import { grid } from './grid';
 import { signalRgb } from './theme';
 import type { Cut } from './lensmap';
+import { PHOTON_FS, PHOTON_VS, planFor, pour, settled, stepPour } from './photons';
 import {
   BEAM_FS,
   BEAM_VS,
@@ -13,6 +14,7 @@ import {
   CAST_FS,
   FIELD_FS,
   FULLSCREEN_VS,
+  GATHER_FS,
   GLASS_FS,
   GLASS_VS,
   SCENE_FS,
@@ -57,6 +59,10 @@ export interface StageWord {
   /** How far fast scrolling leans it. 0 keeps it upright. */
   sway: number;
   reveal: number;
+  /** Comes apart into loose light as it leaves the screen, and settles back as it returns. */
+  loose: boolean;
+  /** First on the page. It is whole at the top, however low it stands. */
+  opens: boolean;
   dirty: boolean;
   visible: boolean;
 }
@@ -83,10 +89,22 @@ interface Target {
   h: number;
 }
 interface WordTexture {
+  /** Where loose light lands on it, and how much of its box is ink. */
+  plan: WebGLTexture | null;
+  cover: number;
   tex: WebGLTexture;
   pad: number;
   w: number;
   h: number;
+}
+
+interface Loose {
+  t: WordTexture;
+  r: DOMRect;
+  drift: number;
+  s: number;
+  dir: number;
+  tone: StageWord['tone'];
 }
 
 interface VisiblePane {
@@ -96,8 +114,8 @@ interface VisiblePane {
   zoom: number;
 }
 
-/** Raw film grain over everything the stage draws. */
-const GRAIN = 0.062;
+/** Just enough noise to keep the dark gradients from banding. Any more and it shows on the letters. */
+const GRAIN = 0.006;
 
 const panes = new Set<Pane>();
 const words = new Set<StageWord>();
@@ -147,8 +165,12 @@ export function addBeams(set: Beams): () => void {
   };
 }
 
-/** The light field is drawn this many times smaller than the page, each way. */
-const FIELD_DIVISOR = 2.4;
+/** The light field is drawn this many times smaller than the page, each way, by tier. */
+const FIELD_DIVISOR = [1.25, 1.6, 2.4, 2.4, 2.4];
+/** Most points of loose light in the air for one word. */
+const PHOTONS = { desk: 480_000, touch: 130_000 };
+/** Share of them a slower machine gets, by tier. */
+const SHARE = [1, 0.7, 0.5, 0.35, 0.22];
 
 /** Most pixels the stage will draw in a frame. A 4K screen gets the same work as a sharp laptop. */
 const BUDGET = { desk: 4_200_000, touch: 1_700_000 };
@@ -175,8 +197,10 @@ const TIERS = [
 const TIER_KEY = 'career-os:tier';
 const coarse = window.matchMedia('(hover: none) and (pointer: coarse)');
 
+/** How quickly the light drifts when the flow fader stands at one. */
+const PACE = 1.35;
 /** Seconds for the light and the glass to come up around a page that is already readable. */
-const ARRIVAL = 0.9;
+const ARRIVAL = 0.6;
 
 /** Live numbers for the case study and the debug readout. */
 export const stageStats = { panes: 0, scale: 1, supported: false };
@@ -198,6 +222,10 @@ export class Stage {
   private scene!: Program;
   private warp!: Program;
   private beam!: Program;
+  private photon: Program | null = null;
+  private gather: Program | null = null;
+  private air: Target | null = null;
+  private noArray!: WebGLVertexArrayObject;
   private beamArray!: WebGLVertexArrayObject;
   private beamBuffer!: WebGLBuffer;
   private beamData = new Float32Array(BEAM_LIMIT * 8);
@@ -227,6 +255,10 @@ export class Stage {
   private height = 0;
   private scale = 1;
   private time = 40;
+  /** Whether any word is part letters, part light just now. */
+  private inAir = false;
+  /** Share of the points in the air, thinned on a slower machine. */
+  private density = 0.8;
   private lost = false;
   /** Programs still being compiled by the driver. */
   private pending: Program[] = [];
@@ -378,6 +410,7 @@ export class Stage {
       gl.vertexAttribDivisor(i, 1);
     }
     gl.bindVertexArray(null);
+    this.noArray = gl.createVertexArray();
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.fieldTarget = this.target();
     this.rawTarget = this.target(false);
@@ -385,9 +418,14 @@ export class Stage {
     // The wake needs signed, fine-grained values. Without half-float targets it is left out.
     this.wake = null;
     this.wakeTargets = null;
+    this.photon = this.gather = this.air = null;
     if (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) {
       this.wake = this.compile(FULLSCREEN_VS, WAKE_FS);
       this.wakeTargets = [this.target(false), this.target(false)];
+      // So does loose light: each point is far too faint for eight bits.
+      this.photon = this.compile(PHOTON_VS, PHOTON_FS);
+      this.gather = this.compile(FULLSCREEN_VS, GATHER_FS);
+      this.air = this.target(false);
     }
   }
 
@@ -433,7 +471,10 @@ export class Stage {
     this.sizeTarget(this.rawTarget, pw, ph);
     this.sizeTarget(this.sceneTarget, pw, ph);
     this.wakeTargets?.forEach((t) => this.sizeTarget(t, Math.max(32, Math.round(w / 7)), Math.max(32, Math.round(h / 7)), true));
-    this.sizeTarget(this.fieldTarget, Math.max(2, Math.round(w / FIELD_DIVISOR)), Math.max(2, Math.round(h / FIELD_DIVISOR)));
+    const by = coarse.matches ? 2.4 : FIELD_DIVISOR[this.tier];
+    this.sizeTarget(this.fieldTarget, Math.max(2, Math.round(w / by)), Math.max(2, Math.round(h / by)), !!this.air);
+    const air = Math.min(1.5, scale);
+    if (this.air) this.sizeTarget(this.air, Math.max(2, Math.round(w * air)), Math.max(2, Math.round(h * air)), true);
   }
 
   /** Device pixels to a CSS pixel before any stepping down: never over 2, and never more than the budget. */
@@ -447,7 +488,15 @@ export class Stage {
    * original sharpness comes back and stays.
    */
   private adapt(dt: number) {
-    if (this.lockedQuality !== null || this.frozen) return;
+    if (this.lockedQuality !== null) return;
+    if (this.inAir) {
+      // Loose light is heavy but brief. Thin it out before anything that stays on the screen loses sharpness.
+      if (frameState.average > 19.5) this.density = Math.max(0.2, this.density * (1 - dt * 1.6));
+      this.slowFrames = 0;
+      this.settle = 0.6;
+      return;
+    }
+    if (this.frozen) return;
     this.settle += dt;
     if (this.settle < 1.2) return;
     this.slowFrames = frameState.average > 20.5 ? this.slowFrames + 1 : 0;
@@ -508,7 +557,19 @@ export class Stage {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    this.textures.set(word, { tex, pad, w: box.w, h: box.h });
+    if (old?.plan) gl.deleteTexture(old.plan);
+    let plan: WebGLTexture | null = null;
+    let cover = 0;
+    if (word.loose && this.photon && !motion.reduced) {
+      const p = planFor(canvas);
+      cover = p.cover;
+      plan = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, plan);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, p.w, p.h, 0, gl.RG, gl.FLOAT, p.data);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    }
+    this.textures.set(word, { tex, plan, cover, pad, w: box.w, h: box.h });
     word.dirty = false;
   }
 
@@ -523,7 +584,7 @@ export class Stage {
     for (const set of beams) if (set.visible) return false;
     for (const word of words) if (word.visible && (word.dirty || (word.reveal > 0 && word.reveal < 1))) return false;
     for (const pane of panes) if (pane.visible && (pane.tiltX || pane.tiltY)) return false;
-    return true;
+    return !this.inAir && pour.amount < 0.01 && pour.age > 2;
   }
 
   /**
@@ -556,7 +617,7 @@ export class Stage {
     this.owed = 0;
     this.place();
     const { drop } = this;
-    if (!motion.reduced) this.time += dt * optics.flow;
+    if (!motion.reduced) this.time += dt * optics.flow * PACE;
 
     const signal = signalRgb();
     const sig: [number, number, number] = [signal[0] / 255, signal[1] / 255, signal[2] / 255];
@@ -608,6 +669,7 @@ export class Stage {
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.fieldTarget.tex);
     gl.activeTexture(gl.TEXTURE0);
+    const air: Loose[] = [];
     for (const word of words) {
       const t = this.textures.get(word);
       if (!word.visible || !t || word.reveal <= 0) continue;
@@ -620,14 +682,22 @@ export class Stage {
       gl.uniform1f(u.u_skew, lean * r.height * 0.2);
       gl.uniform1f(u.u_stretch, Math.abs(lean) * 0.07);
       gl.uniform3f(u.u_tone, word.tone[0], word.tone[1], word.tone[2]);
-      gl.uniform1f(u.u_alpha, word.alpha);
-      gl.uniform1f(u.u_reveal, word.reveal);
+      let whole = word.reveal;
+      if (t.plan) {
+        const way = settled((r.top + r.height / 2) / view, word.opens);
+        whole = Math.min(whole, way.s);
+        if (whole < 1) air.push({ t, r, drift, s: whole, dir: way.dir, tone: word.tone });
+      }
+      gl.uniform1f(u.u_alpha, word.alpha * (t.plan ? smoothstep(0.84, 1, whole) : 1));
+      gl.uniform1f(u.u_reveal, t.plan ? 1 : word.reveal);
       gl.uniform1f(u.u_lit, word.lit);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     for (const word of this.textures.keys()) {
       if (!words.has(word)) {
-        gl.deleteTexture(this.textures.get(word)!.tex);
+        const gone = this.textures.get(word)!;
+        gl.deleteTexture(gone.tex);
+        if (gone.plan) gl.deleteTexture(gone.plan);
         this.textures.delete(word);
       }
     }
@@ -649,6 +719,8 @@ export class Stage {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.enable(gl.BLEND);
     }
+    // Loose light goes on after that. A point is so small that the wake would only split it into red, green and blue.
+    this.drawAir(air, dt, W, H);
 
     // 4. Shadows and focused light, laid on the scene before anything refracts it
     const live = this.visiblePanes(H, drop);
@@ -671,6 +743,73 @@ export class Stage {
     this.copyToFrame();
     this.drawGlass(live, W, H);
     stageStats.panes = live.length;
+  }
+
+  /** Loose light: words on their way in or out, and what the button under the pointer is catching. */
+  private drawAir(air: Loose[], dt: number, W: number, H: number) {
+    if (!this.photon || !this.gather || !this.air || motion.reduced) return;
+    stepPour(dt);
+    const view = H - this.spare;
+    const catching = pour.last && pour.amount > 0.01 ? pour.last.getBoundingClientRect() : null;
+    const thrown = pour.burst && pour.age < 2 ? pour.burst.getBoundingClientRect() : null;
+    this.inAir = air.some((a) => a.s > 0);
+    if (!this.inAir && !catching && !thrown) return;
+    const { gl, drop } = this;
+    const fine = this.air.w / W;
+    const share = (coarse.matches ? PHOTONS.touch : PHOTONS.desk) * (this.lockedQuality === null ? Math.min(SHARE[this.tier], this.density) : 1);
+    const size = Math.max(1, Math.round(1.6 * fine));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.air.fbo);
+    gl.viewport(0, 0, this.air.w, this.air.h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.bindVertexArray(this.noArray);
+    let u = this.use(this.photon);
+    gl.uniform1i(u.u_plan, 0);
+    gl.uniform2f(u.u_view, W, H);
+    gl.uniform1f(u.u_t, this.time);
+    gl.uniform1f(u.u_size, size);
+    /** Brightness per point, so that `n` of them spread over `area` CSS px come to `level`. */
+    const gain = (area: number, n: number, level: number) => (3 * level * area * fine * fine) / (n * size * size);
+    gl.uniform1i(u.u_mode, 0);
+    for (const a of air) {
+      if (a.s <= 0 || !a.t.plan) continue;
+      const w = a.r.width + a.t.pad * 2;
+      const h = a.r.height + a.t.pad * 2;
+      const n = Math.round((share * clamp(w / 1100, 0.35, 1)) / 3) * 3;
+      gl.bindTexture(gl.TEXTURE_2D, a.t.plan);
+      gl.uniform4f(u.u_rect, a.r.left - a.t.pad, a.r.top + drop - a.t.pad + a.drift, w, h);
+      gl.uniform1f(u.u_s, a.s);
+      gl.uniform1f(u.u_dir, a.dir);
+      gl.uniform1f(u.u_gain, gain(w * h * a.t.cover, n, 1.5 * a.tone[0]));
+      gl.drawArrays(gl.POINTS, 0, n);
+    }
+    gl.uniform1f(u.u_size, 1);
+    const dust = (area: number, n: number, level: number) => (3 * level * area * fine * fine) / n;
+    if (catching) {
+      const n = Math.round((share * 0.06) / 3) * 3;
+      gl.uniform1i(u.u_mode, 1);
+      gl.uniform4f(u.u_to, catching.left, catching.top + drop, catching.width, catching.height);
+      gl.uniform1f(u.u_pour, pour.amount);
+      gl.uniform1f(u.u_gain, dust(catching.width * view * 0.12, n, 0.42));
+      gl.drawArrays(gl.POINTS, 0, n);
+    }
+    if (thrown) {
+      const n = Math.round((share * 0.05) / 3) * 3;
+      gl.uniform1i(u.u_mode, 2);
+      gl.uniform4f(u.u_to, thrown.left, thrown.top + drop, thrown.width, thrown.height);
+      gl.uniform3f(u.u_burst, 0, 0, pour.age);
+      gl.uniform1f(u.u_gain, dust(thrown.width * thrown.height * 2.2, n, 0.8));
+      gl.drawArrays(gl.POINTS, 0, n);
+    }
+    gl.bindVertexArray(null);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.sceneTarget.fbo);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    u = this.use(this.gather);
+    gl.uniform1i(u.u_tex, 0);
+    gl.bindTexture(gl.TEXTURE_2D, this.air.tex);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   private drawBeams(W: number, H: number, sig: [number, number, number]) {
@@ -798,15 +937,19 @@ export class Stage {
     this.canvas.removeEventListener('webglcontextlost', this.onLost);
     this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
     const { gl } = this;
-    this.textures.forEach((t) => gl.deleteTexture(t.tex));
+    this.textures.forEach((t) => {
+      gl.deleteTexture(t.tex);
+      if (t.plan) gl.deleteTexture(t.plan);
+    });
     this.textures.clear();
-    for (const t of [this.fieldTarget, this.rawTarget, this.sceneTarget, ...(this.wakeTargets ?? [])]) {
+    for (const t of [this.fieldTarget, this.rawTarget, this.sceneTarget, ...(this.air ? [this.air] : []), ...(this.wakeTargets ?? [])]) {
       gl.deleteTexture(t.tex);
       gl.deleteFramebuffer(t.fbo);
     }
     gl.deleteVertexArray(this.beamArray);
+    gl.deleteVertexArray(this.noArray);
     gl.deleteBuffer(this.beamBuffer);
-    for (const p of [this.beam, this.field, this.blit, this.type, this.glass, this.cast, this.scene, this.warp, this.wake]) if (p) gl.deleteProgram(p.program);
+    for (const p of [this.beam, this.field, this.blit, this.type, this.glass, this.cast, this.scene, this.warp, this.wake, this.photon, this.gather]) if (p) gl.deleteProgram(p.program);
     stageStats.supported = false;
   }
 }

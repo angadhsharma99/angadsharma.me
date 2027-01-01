@@ -8,11 +8,11 @@ export interface SpringConfig {
 
 export const SPRINGS = {
   /** Keys and markers: quick, one small overshoot. */
-  snappy: { stiffness: 420, damping: 26, mass: 1 },
+  snappy: { stiffness: 764, damping: 35.1, mass: 1 },
   /** Slab tilt: heavier glass. */
-  glass: { stiffness: 170, damping: 20, mass: 1.1 },
+  glass: { stiffness: 309, damping: 27, mass: 1.1 },
   /** The loupe on the request trace: slow and dense. */
-  loupe: { stiffness: 90, damping: 13, mass: 1.2 },
+  loupe: { stiffness: 164, damping: 17.6, mass: 1.2 },
 } satisfies Record<string, SpringConfig>;
 
 /** Damped harmonic oscillator: m·a = −k·(x − target) − c·v, integrated semi-implicitly. */

@@ -1,13 +1,13 @@
 /** One signal colour against bone, gunmetal and carbon. Shader, canvases and CSS all read it here. */
 export const SIGNALS = {
-  vermilion: { label: 'Vermilion', hex: '#FF3B1D', rgb: [255, 59, 29] },
+  red: { label: 'Red', hex: '#FF2A22', rgb: [255, 42, 34] },
   lime: { label: 'Lime', hex: '#D4FF00', rgb: [212, 255, 0] },
 } as const;
 export type SignalId = keyof typeof SIGNALS;
 
 const KEY = 'career-os:signal';
 const listeners = new Set<() => void>();
-let current: SignalId = 'vermilion';
+let current: SignalId = 'red';
 try {
   if (localStorage.getItem(KEY) === 'lime') current = 'lime';
 } catch {
@@ -17,6 +17,8 @@ try {
 const alpha = (a: number) => Math.max(0, Math.min(1, a)).toFixed(3);
 export const sig = (a = 1) => `rgba(${SIGNALS[current].rgb.join(',')},${alpha(a)})`;
 export const bone = (a = 1) => `rgba(242,240,234,${alpha(a)})`;
+/** What a label or a box stands on, inside a drawing. */
+export const pane = (a = 1) => `rgba(8,8,10,${alpha(a)})`;
 export const metal = (a = 1) => `rgba(142,145,154,${alpha(a)})`;
 
 /** Canvas palette. Getters, so a change of signal reaches every drawing on its next frame. */
@@ -25,10 +27,11 @@ export const INK = {
   get metal() { return metal(); },
   get sig() { return sig(); },
   mute: '#a4a6ac',
+  soft: '#b9b8b4',
   line: 'rgba(242,240,234,.20)',
   faint: 'rgba(242,240,234,.08)',
   void: '#070708',
-  mono: '"Martian Mono Variable", ui-monospace, monospace',
+  mono: '"Archivo Variable", "Helvetica Neue", Arial, sans-serif',
   text: '"Archivo Variable", "Helvetica Neue", Arial, sans-serif',
   display: '"Big Shoulders Display Variable", Impact, sans-serif',
 };
@@ -65,7 +68,7 @@ export function setSignal(id: SignalId) {
   current = id;
   // Every element inherits this one, so it is only written when it really changes.
   const { style } = document.documentElement;
-  if ((style.getPropertyValue('--sig') || SIGNALS.vermilion.hex) !== SIGNALS[id].hex) style.setProperty('--sig', SIGNALS[id].hex);
+  if ((style.getPropertyValue('--sig') || SIGNALS.red.hex) !== SIGNALS[id].hex) style.setProperty('--sig', SIGNALS[id].hex);
   try {
     localStorage.setItem(KEY, id);
   } catch {

@@ -68,7 +68,7 @@ export function scrollToY(y: number) {
   }
   const from = window.scrollY;
   driving = false;
-  glide = { from, to, t: 0, duration: clamp(Math.abs(to - from) / 3200, 0.55, 1.3) };
+  glide = { from, to, t: 0, duration: clamp(Math.abs(to - from) / 4500, 0.4, 0.92) };
 }
 
 export function scrollToSection(id: string) {
