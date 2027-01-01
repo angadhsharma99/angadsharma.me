@@ -1,6 +1,6 @@
 # angadsharma.me
 
-The source of **[angadsharma.me](https://angadsharma.me)**, my portfolio. I'm Angad Sharma, a Java backend engineer in Bengaluru.
+The source of **[angadsharma.me](https://angadsharma.me)**, my portfolio. I'm Angad Sharma, Software Engineer II at JPMorganChase in Bengaluru. I build Java backends. This is a personal project and doesn't speak for my employer.
 
 [![The opening screen: ANGAD SHARMA in tall letters behind slabs of smoked glass](docs/hero.jpg)](https://angadsharma.me)
 
@@ -38,9 +38,10 @@ npm run build:single   # one self-contained file in dist-single/index.html
 
 ### The glass
 
-Each slab is a chamfered block. The shader sends light through it with Snell's law at nine wavelengths, so colour fringes appear only where the path bends. It then absorbs some of that light as smoked quartz, and adds reflections that depend on the index of refraction. A frame is drawn in this order: wake, light field, drafting grid, oversized type, service-mesh beams, warp, shadows, slabs.
+Each slab is a chamfered block. The shader sends light through it with Snell's law at nine wavelengths, so colour fringes appear only where the path bends. It then absorbs some of that light as smoked quartz, and adds reflections that depend on the index of refraction. A frame is drawn in this order: wake, light field, drafting grid, oversized type, service-mesh beams, loose light, warp, shadows, slabs.
 
 - **The light** is a caustic: brightness is how much a moving water surface squeezes each patch of light, solved for red, green and blue.
+- **The big words settle out of light.** As they arrive and leave, each one is hundreds of thousands of separate points. To spread an even sheet of light over the letters without tearing it, [`photons.ts`](src/engine/photons.ts) works out a landing place for every point first. The same points pour into a button under the pointer.
 - **The wake** is a small fluid simulation, stirred by the pointer and by scrolling. It bends the light and the big type, and never the reading text.
 - **Floating bars** sit over live HTML that WebGL cannot see, so they use an SVG displacement filter. Only Chromium supports that. Other browsers get plain smoked glass.
 
@@ -56,7 +57,7 @@ Some experiments:
 
 ### Speed
 
-Cloudflare's Lighthouse test scored it **96 on mobile and 99 on desktop** on 24 December 2026. That test machine gets the plain CSS version, because it has no graphics chip.
+Cloudflare's Lighthouse test scored the first version **96 on mobile and 99 on desktop** on 24 December 2026. That test machine gets the plain CSS version, because it has no graphics chip.
 
 - **The page arrives finished.** The build renders it once and writes it into the HTML with its styles. React then takes it over one section at a time.
 - **The light comes second.** The renderer, the drawings and the simulation start in spare time after the first paint, and the shaders compile without blocking the page.
@@ -105,6 +106,7 @@ src/
   styles.css          tokens, layout, every component style
   engine/
     stage.ts          WebGL renderer, adaptive resolution, context-loss recovery
+    photons.ts        loose light: words that settle, buttons that fill
     shaders.ts        light, wake, grid, type, shadow and glass shaders
     ticker.ts         the only requestAnimationFrame loop
     idle.ts           work that waits for spare time
