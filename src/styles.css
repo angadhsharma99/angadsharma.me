@@ -839,3 +839,6 @@ html[data-gl=off] .mesh-flat{display:block}
 @media(max-width:1680px){.rail-t .open-to{display:none}}
 @media(min-width:1021px) and (max-width:1230px){.rail.rail-t>.pulse-line{display:none}}
 @media(max-width:1020px){.where{margin-top:10px}.where>span:first-child{font-size:24px;margin:0}}
+/* The closing bar grows with its text. On a phone it takes three or four lines. */
+.colophon-bar{height:auto;min-height:clamp(84px,6vw,96px)}.colophon-bar .glass>div{height:auto;min-height:inherit;padding-top:20px;padding-bottom:20px}.colophon-bar button{white-space:nowrap}
+@media(max-width:600px){.colophon-bar .glass>div{align-items:flex-start;flex-direction:column;gap:6px;padding:26px 22px 20px 44px;font-size:15px}}
