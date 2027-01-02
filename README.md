@@ -100,6 +100,7 @@ One layout system covers a 280px folded phone up to a 4K television.
 ```
 index.html            head, link previews, structured data
 scripts/prerender.mjs writes the finished page into the HTML
+scripts/about.html    the plain page at /about. The build fills in its fonts, address and the Person it describes
 src/
   profile.ts          every fact on the site
   engineering.ts      layer notes, schematics and design records
