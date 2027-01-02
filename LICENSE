@@ -1,0 +1,21 @@
+Copyright (c) 2026-2027 Angad Sharma. All rights reserved.
+
+First published on 24 December 2026 at https://github.com/angadhsharma99/angadsharma.me
+and on https://angadsharma.me.
+
+This repository is public so that it can be read. No licence is granted to use,
+copy, modify, publish, distribute or sell any part of it, including the source
+code, the visual design, the text, the images and the resume, without written
+permission from the copyright holder. Any rights that GitHub's Terms of Service
+give to its users, such as viewing and forking on GitHub, are not affected.
+
+To ask for permission, write to angadsharma99@gmail.com.
+
+Third-party material is not covered by this notice and keeps its own licence:
+
+  - The fonts in src/fonts are under the SIL Open Font License, Version 1.1.
+    See src/fonts/README.md.
+  - The packages listed in package.json are under their own licences.
+
+Company names are mentioned only to describe work history and belong to their
+owners.

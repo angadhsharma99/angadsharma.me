@@ -131,3 +131,7 @@ Three rules keep it working:
 ## Fonts
 
 Big Shoulders Display, Archivo and Martian Mono, trimmed to what the site uses. All three are under the SIL Open Font License. See [src/fonts/README.md](src/fonts/README.md).
+
+## Copyright
+
+© 2026–2027 Angad Sharma. All rights reserved. The code is public so that you can read it, not so that you can reuse it: please ask before copying the code, the design or the text. See [LICENSE](LICENSE).
