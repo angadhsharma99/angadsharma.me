@@ -35,7 +35,7 @@ export function Contact() {
       <footer className="colophon">
         <Glass cut={[0, 0, 0, 40]} bevel={16} thickness={72} frost={0.25} body={0.5} className="colophon-bar">
           <div>
-            <span>{FULL_NAME}, {P.location}<small>A personal site. It doesn’t speak for {P.company}.</small></span>
+            <span>© 2027 {FULL_NAME}. All rights reserved.<small>{P.location}. A personal site. It doesn’t speak for {P.company}.</small></span>
             <button type="button" onClick={() => app.go('home')}>Back to top</button>
           </div>
         </Glass>
