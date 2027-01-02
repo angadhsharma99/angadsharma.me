@@ -73,6 +73,20 @@ if(m('(hover: none) and (pointer: coarse), (max-width: 640px)'))document.querySe
 swap('<div id="root"></div>', `<div id="root">${body}</div>\n    <script>${settle}</script>`);
 writeFileSync(resolve(dist, 'index.html'), html);
 
+// ---- The plain page about me. It has no script, and the same Person as the front page, so search engines
+// and AI answers see one Angad with several profiles, not several Angads.
+const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+const profilePage = graph.find((n) => n['@type'] === 'ProfilePage');
+const [display, text] = fonts.map((f) => `/assets/${f}`);
+const about = readFileSync(resolve('scripts/about.html'), 'utf8')
+  .replaceAll('__DISPLAY__', display)
+  .replaceAll('__TEXT__', text)
+  .replaceAll('__SITE__', graph.find((n) => n['@type'] === 'WebSite').url.replace(/\/$/, ''))
+  .replaceAll('__TODAY__', new Date().toISOString().slice(0, 10))
+  .replace('__PERSON__', JSON.stringify(profilePage.mainEntity));
+if (/__[A-Z]+__/.test(about)) throw new Error('Something in about.html was not filled in');
+writeFileSync(resolve(dist, 'about.html'), about);
+
 // ---- What the page may load, and nothing else. The inline script above is allowed by its fingerprint, so
 // this is worked out from the finished HTML. Cloudflare adds its visitor counter from its own address.
 const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`);
