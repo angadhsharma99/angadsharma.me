@@ -6,6 +6,9 @@ import { useApp } from '../ui/app';
 import { usePdf } from '../ui/resumePdf';
 import { useVisitor } from '../ui/useMedia';
 
+/** The one-file copy has no neighbours, so there it opens the page on the live site. */
+const ABOUT = import.meta.env.MODE === 'single' ? `${P.site}/about` : './about';
+
 export function Contact() {
   const app = useApp();
   const pdf = usePdf();
@@ -25,7 +28,7 @@ export function Contact() {
         <span className="mail-wipe" aria-hidden="true"><span>{user}<wbr />@{host}</span></span>
       </button>
 
-      <ul className="wires" data-five={pdf || undefined}>
+      <ul className="wires" data-pdf={pdf || undefined}>
         {P.links.map((l) => <li key={l.id}><Magnetic pull={0.1}><a href={l.href} target="_blank" rel="me noreferrer" data-cue="Visit"><span>{l.label}</span><span>{l.href.replace(/^https:\/\/(www\.)?|\/$/g, '')}</span></a></Magnetic></li>)}
         {pdf && <li><Magnetic pull={0.1}><button type="button" onClick={app.getResumePdf} data-cue="Save"><span>Résumé PDF</span><span>Download the one-page version</span></button></Magnetic></li>}
         <li><Magnetic pull={0.1}><button type="button" onClick={app.openResume} data-cue="Open"><span>Résumé</span><span>Read it on this page</span></button></Magnetic></li>
@@ -36,7 +39,7 @@ export function Contact() {
         <Glass cut={[0, 0, 0, 40]} bevel={16} thickness={72} frost={0.25} body={0.5} className="colophon-bar">
           <div>
             <span>© 2027 {FULL_NAME}. All rights reserved.<small>{P.location}. A personal site. It doesn’t speak for {P.company}.</small></span>
-            <button type="button" onClick={() => app.go('home')}>Back to top</button>
+            <nav aria-label="Foot of the page"><a href={ABOUT}>About {FULL_NAME}</a><button type="button" onClick={() => app.go('home')}>Back to top</button></nav>
           </div>
         </Glass>
       </footer>
